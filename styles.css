@@ -1,0 +1,265 @@
+/* Reset and Base Styles */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body, html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  font-family: 'Inter', sans-serif;
+  overflow: hidden;
+  color: #fff;
+}
+
+/* Hero Container */
+.hero {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Background Video */
+.bg-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+/* Mask Layer for Logo */
+.mask-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #000;
+  color: #fff;
+  mix-blend-mode: multiply;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 5vh; /* Push it towards the top like the reference image */
+}
+
+/* Giant Logo Text */
+.giant-logo {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 28vw; /* Massive size */
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  margin: 0;
+  line-height: 0.8;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Content Layer (UI & Stacked Text) */
+.content-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none; /* Let clicks pass through to background/cursor if needed */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Header UI */
+.header {
+  display: flex;
+  justify-content: space-between;
+  padding: 2.5rem 3.5rem;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.header > div {
+  pointer-events: auto;
+  cursor: pointer;
+  position: relative;
+}
+
+.header > div::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background-color: #fff;
+  transition: width 0.3s ease;
+}
+
+.header > div:hover::after {
+  width: 100%;
+}
+
+/* Center Content Area */
+.center-content {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 5vh;
+}
+
+/* Sound Indicator */
+.sound-indicator {
+  position: absolute;
+  top: 35vh; /* Placed right below the giant logo */
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: auto;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.sound-bars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 12px;
+}
+
+.sound-bars i {
+  display: inline-block;
+  width: 2px;
+  height: 100%;
+  background-color: #fff;
+  transition: height 0.2s ease;
+  transform-origin: bottom;
+}
+
+.sound-bars i:nth-child(1) { height: 40%; }
+.sound-bars i:nth-child(2) { height: 80%; }
+.sound-bars i:nth-child(3) { height: 60%; }
+.sound-bars i:nth-child(4) { height: 100%; }
+.sound-bars i:nth-child(5) { height: 50%; }
+
+.sound-indicator.playing .sound-bars i {
+  animation: equalize 1s infinite alternate ease-in-out;
+}
+.sound-indicator.playing .sound-bars i:nth-child(1) { animation-delay: 0.1s; }
+.sound-indicator.playing .sound-bars i:nth-child(2) { animation-delay: 0.3s; }
+.sound-indicator.playing .sound-bars i:nth-child(3) { animation-delay: 0.2s; }
+.sound-indicator.playing .sound-bars i:nth-child(4) { animation-delay: 0.4s; }
+.sound-indicator.playing .sound-bars i:nth-child(5) { animation-delay: 0.5s; }
+
+@keyframes equalize {
+  0% { height: 30%; }
+  100% { height: 100%; }
+}
+
+.sound-indicator::before {
+  content: '[';
+  margin-right: -4px;
+  color: rgba(255,255,255,0.5);
+}
+.sound-indicator::after {
+  content: ']';
+  margin-left: 2px;
+  color: rgba(255,255,255,0.5);
+}
+
+/* Sub Heading */
+.sub-heading {
+  font-size: 11px;
+  letter-spacing: 5px;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 2rem;
+  text-transform: uppercase;
+}
+
+/* Stacked Text */
+.stacked-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: 'Montserrat', sans-serif;
+  gap: 0;
+}
+
+.stacked-text span {
+  font-size: 5vw;
+  font-weight: 400;
+  letter-spacing: -2px;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+/* Ink Cursor */
+.ink-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.ink-cursor span {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  background: transparent;
+  transition: transform 0.1s ease-out;
+  transform: translate(-50%, -50%);
+}
+
+/* Media Queries for Mobile/Tablet */
+@media (max-width: 1024px) {
+  .header {
+    padding: 1.5rem 2rem;
+  }
+  .giant-logo {
+    font-size: 32vw;
+  }
+  .stacked-text span {
+    font-size: 6vw;
+  }
+}
+
+@media (max-width: 640px) {
+  .giant-logo {
+    font-size: 38vw;
+    padding-top: 15vh;
+  }
+  .sound-indicator {
+    top: 45vh;
+  }
+  .sub-heading {
+    letter-spacing: 3px;
+    font-size: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .stacked-text span {
+    font-size: 9vw;
+    letter-spacing: -1px;
+  }
+  /* Hide custom cursor on mobile */
+  .ink-cursor {
+    display: none;
+  }
+}

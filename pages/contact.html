@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact — ANTS</title>
+  <link rel="icon" type="image/png" href="../assets/logo/title%20logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #0a0a0a;
+      --text-color: #f0ede8;
+      --muted-color: rgba(240,237,232,0.55);
+      --border-color: rgba(240,237,232,0.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: 'Space Grotesk', sans-serif;
+      cursor: none;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; cursor: none; }
+    button { font-family: inherit; cursor: none; border: none; background: none; color: inherit; outline: none; }
+    
+    /* Typography */
+    .mono { font-family: 'Space Mono', monospace; }
+    .muted { color: var(--muted-color); }
+    .uppercase { text-transform: uppercase; }
+    
+    /* Navigation */
+    nav {
+      position: fixed; top: 0; left: 0; width: 100%;
+      display: flex; justify-content: space-between;
+      padding: 32px; z-index: 100;
+      mix-blend-mode: difference; pointer-events: none;
+    }
+    .nav-links { display: flex; gap: 40px; pointer-events: auto; position: relative; z-index: 10; }
+    .nav-link {
+      font-family: 'Space Mono', monospace; font-size: 10px;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      padding-bottom: 4px; border-bottom: 1px solid transparent;
+      transition: border-color 0.3s;
+    }
+    .nav-link:hover, .nav-link.active { border-bottom-color: var(--text-color); }
+    
+    .hamburger { display: none; pointer-events: auto; flex-direction: column; gap: 6px; z-index: 102; mix-blend-mode: difference; cursor: none; }
+    .hamburger span { display: block; width: 30px; height: 2px; background: var(--text-color); }
+    
+    .mobile-menu {
+      position: fixed; inset: 0; background: var(--bg-color); z-index: 101;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 40px;
+      opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+    }
+    .mobile-menu.open { opacity: 1; pointer-events: auto; }
+    .mobile-menu a { font-size: clamp(40px, 10vw, 80px); font-weight: 700; }
+    .mobile-close { position: absolute; top: 32px; right: 32px; font-size: 14px; font-family: 'Space Mono'; pointer-events: inherit; }
+
+    /* Nav Logo */
+    .nav-logo {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      mix-blend-mode: difference;
+    }
+    .nav-logo img {
+      height: 24px;
+      width: auto;
+      pointer-events: auto;
+    }
+
+    /* Grain Overlay */
+    .grain { position: fixed; inset: 0; z-index: 999; pointer-events: none; opacity: 0.035; }
+    
+    /* Cursor */
+    .cursor-dot, .cursor-ring {
+      position: fixed; top: 0; left: 0; pointer-events: none; z-index: 1000;
+      mix-blend-mode: difference; transform: translate(-50%, -50%); border-radius: 50%;
+    }
+    .cursor-dot { width: 10px; height: 10px; background: var(--text-color); transition: width 0.2s, height 0.2s; }
+    .cursor-ring { width: 38px; height: 38px; border: 1px solid rgba(240,237,232,0.45); transition: width 0.2s, height 0.2s; }
+    .cursor-hover .cursor-dot { width: 5px; height: 5px; }
+    .cursor-hover .cursor-ring { width: 60px; height: 60px; }
+
+    /* Scroll Reveal */
+    .reveal { opacity: 0; transform: translateY(28px); transition: 0.9s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* Contact Specifics */
+    .page-header { padding: 140px 32px 60px; border-bottom: 1px solid var(--border-color); }
+    .page-eyebrow { font-size: 11px; margin-bottom: 24px; }
+    .page-title { font-size: clamp(48px, 8vw, 120px); font-weight: 700; text-transform: uppercase; line-height: 1; }
+
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; padding: 80px 32px; }
+    
+    /* Left Info */
+    .info-group { margin-bottom: 40px; }
+    .info-label { font-family: 'Space Mono', monospace; font-size: 9px; text-transform: uppercase; color: var(--muted-color); margin-bottom: 16px; }
+    .info-content { font-size: 18px; font-weight: 300; line-height: 1.5; }
+    .social-link { display: block; margin-bottom: 8px; transition: padding-left 0.3s ease; }
+    .social-link:hover { padding-left: 10px; color: var(--text-color); }
+    .orders-note { padding-top: 40px; border-top: 1px solid var(--border-color); font-size: 14px; font-weight: 300; line-height: 1.6; color: var(--muted-color); max-width: 300px; }
+
+    /* Right Form */
+    .contact-form { display: flex; flex-direction: column; gap: 32px; }
+    .input-group { display: flex; flex-direction: column; }
+    
+    input, select, textarea {
+      background: transparent; border: none; border-bottom: 1px solid var(--border-color);
+      font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 300; color: var(--text-color);
+      padding: 12px 0; border-radius: 0; outline: none; transition: border-color 0.3s;
+      cursor: none;
+    }
+    input::placeholder, textarea::placeholder { color: rgba(240,237,232,0.25); }
+    input:focus, select:focus, textarea:focus { border-bottom-color: var(--text-color); }
+    
+    select { appearance: none; color: rgba(240,237,232,0.6); }
+    select:focus, select:valid { color: var(--text-color); }
+    select option { background: var(--bg-color); color: var(--text-color); }
+    
+    textarea { height: 120px; resize: none; }
+
+    .submit-btn {
+      background: var(--text-color); color: var(--bg-color);
+      padding: 16px 32px; font-family: 'Space Mono', monospace; font-size: 10px;
+      text-transform: uppercase; align-self: flex-start; transition: opacity 0.3s;
+      margin-top: 16px;
+    }
+    .submit-btn:hover { opacity: 0.8; }
+    
+    .success-msg {
+      display: none; padding: 24px; background: #111; border: 1px solid var(--border-color);
+      margin-top: 32px; font-size: 14px; font-weight: 300; line-height: 1.5;
+    }
+
+    /* Footer */
+    footer { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 80px 32px 32px; border-top: 1px solid var(--border-color); }
+    .footer-col h4 { font-family: 'Space Mono'; font-size: 9px; text-transform: uppercase; color: var(--muted-color); margin-bottom: 24px; font-weight: normal; }
+    .footer-col a { display: block; font-size: 13px; line-height: 2.2; color: rgba(240,237,232,0.8); transition: color 0.3s; }
+    .footer-col a:hover { color: var(--text-color); }
+    .footer-bottom { grid-column: 1 / -1; display: flex; justify-content: space-between; margin-top: 60px; font-family: 'Space Mono'; font-size: 10px; color: var(--muted-color); text-transform: uppercase; }
+
+    /* Mobile Rules */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      nav { padding: 20px; }
+      .page-header { padding: 120px 20px 40px; }
+      .contact-grid { grid-template-columns: 1fr; gap: 80px; padding: 60px 20px; }
+      .submit-btn { width: 100%; text-align: center; }
+      footer { grid-template-columns: 1fr; gap: 40px; padding: 60px 20px 20px; }
+      @media (hover: none) and (pointer: coarse) {
+        body { cursor: auto; }
+        a, button, input, select, textarea { cursor: auto; }
+        .cursor-dot, .cursor-ring { display: none; }
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Grain Texture Overlay -->
+  <div class="grain" aria-hidden="true">
+    <svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'>
+      <filter id='noise'>
+        <feTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/>
+        <feColorMatrix type='saturate' values='0'/>
+      </filter>
+      <rect width='100%' height='100%' filter='url(#noise)'/>
+    </svg>
+  </div>
+
+  <!-- Custom Cursor -->
+  <div class="cursor-dot"></div>
+  <div class="cursor-ring"></div>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="nav-links">
+      <a href="catalogue.html" class="nav-link">Catalogue</a>
+      <a href="about.html" class="nav-link">The Makers</a>
+    </div>
+    <a href="../index.html" class="nav-logo">
+      <img src="../assets/logo/logo%20png.png" alt="ANTS">
+    </a>
+    <div class="hamburger">
+      <span></span><span></span>
+    </div>
+    <div class="nav-links">
+      <a href="shop.html" class="nav-link">Shop</a>
+      <a href="contact.html" class="nav-link active">Contact</a>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu">
+    <button class="mobile-close uppercase">Close [X]</button>
+    <a href="../index.html">Home</a>
+    <a href="catalogue.html">Catalogue</a>
+    <a href="about.html">The Makers</a>
+    <a href="shop.html">Shop</a>
+    <a href="contact.html">Contact</a>
+  </div>
+
+  <!-- Page Header -->
+  <header class="page-header reveal">
+    <div class="page-eyebrow mono muted uppercase">Get in touch</div>
+    <h1 class="page-title">Contact</h1>
+  </header>
+
+  <!-- Contact Section -->
+  <section class="contact-grid reveal">
+    
+    <!-- Left Info -->
+    <div class="contact-info">
+      <div class="info-group">
+        <div class="info-label">Studio</div>
+        <div class="info-content">Francistown, Botswana</div>
+      </div>
+      
+      <div class="info-group">
+        <div class="info-label">Email</div>
+        <div class="info-content">
+          <!-- REPLACE: update email address -->
+          <a href="mailto:hello@ants.studio" style="text-decoration: underline;">hello@ants.studio</a>
+        </div>
+      </div>
+      
+      <div class="info-group">
+        <div class="info-label">Social</div>
+        <div class="info-content">
+          <!-- REPLACE: update Instagram and Facebook URLs -->
+          <a href="#" class="social-link" target="_blank">Instagram &rarr;</a>
+          <a href="#" class="social-link" target="_blank">Facebook &rarr;</a>
+        </div>
+      </div>
+      
+      <div class="orders-note">
+        All pieces made to order. 7&ndash;14 days production.
+      </div>
+    </div>
+
+    <!-- Right Form -->
+    <div class="contact-form-wrap">
+      <form class="contact-form" id="contactForm">
+        <div class="input-group">
+          <input type="text" id="name" placeholder="Your Name" required>
+        </div>
+        
+        <div class="input-group">
+          <input type="email" id="email" placeholder="Email Address" required>
+        </div>
+        
+        <div class="input-group">
+          <select id="enquiry" required>
+            <option value="" disabled selected>Enquiry Type</option>
+            <option value="order">Place an Order</option>
+            <option value="collab">Collaboration</option>
+            <option value="stockist">Stockist</option>
+            <option value="press">Press</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        
+        <div class="input-group">
+          <textarea id="message" placeholder="Message" required></textarea>
+        </div>
+        
+        <button type="submit" class="submit-btn">Send Message &rarr;</button>
+      </form>
+      
+      <div class="success-msg" id="successMsg">
+        Message sent successfully. We will get back to you within 48 hours.
+      </div>
+
+      <!-- TO CONNECT FORM: use Formspree.io or Netlify Forms.
+           Replace the JS submit handler with a fetch() POST to your form endpoint. -->
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="reveal">
+    <div class="footer-col">
+      <h4>Navigate</h4>
+      <a href="../index.html">Home</a>
+      <a href="catalogue.html">Catalogue</a>
+      <a href="about.html">The Makers</a>
+      <a href="shop.html">Shop</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="footer-col">
+      <h4>Find Us</h4>
+      <!-- REPLACE: update Instagram and Facebook URLs -->
+      <a href="#" target="_blank">Instagram &rarr;</a>
+      <a href="#" target="_blank">Facebook &rarr;</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <!-- REPLACE: update email address -->
+      <a href="mailto:hello@ants.studio">hello@ants.studio</a>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 ANTS. All rights reserved.</span>
+      <span>Francistown, Botswana</span>
+    </div>
+  </footer>
+
+  <script>
+    // Cursor
+    const dot = document.querySelector('.cursor-dot');
+    const ring = document.querySelector('.cursor-ring');
+    let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+    let isTouch = matchMedia('(hover: none) and (pointer: coarse)').matches;
+
+    if (!isTouch) {
+      window.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        dot.style.transform = `translate(${mouseX}px, ${mouseY}px)`;
+      });
+
+      const render = () => {
+        ringX += (mouseX - ringX) * 0.1;
+        ringY += (mouseY - ringY) * 0.1;
+        ring.style.transform = `translate(${ringX}px, ${ringY}px)`;
+        requestAnimationFrame(render);
+      };
+      requestAnimationFrame(render);
+
+      document.querySelectorAll('a, button, input, select, textarea').forEach(el => {
+        el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+        el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+      });
+    }
+
+    // Mobile Menu
+    const hamburger = document.querySelector('.hamburger');
+    const mobileMenu = document.querySelector('.mobile-menu');
+    const mobileClose = document.querySelector('.mobile-close');
+    
+    if (hamburger) {
+      hamburger.addEventListener('click', () => mobileMenu.classList.add('open'));
+      mobileClose.addEventListener('click', () => mobileMenu.classList.remove('open'));
+    }
+
+    // Scroll Reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Form Submit handling
+    const form = document.getElementById('contactForm');
+    const successMsg = document.getElementById('successMsg');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      // Hide form, show success message
+      form.style.display = 'none';
+      successMsg.style.display = 'block';
+    });
+  </script>
+</body>
+</html>
